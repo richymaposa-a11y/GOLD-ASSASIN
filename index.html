@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold Ripper">
+<meta name="theme-color" content="#050b16">
+<link rel="apple-touch-icon" href="image.jpg">
+<link rel="apple-touch-icon" sizes="180x180" href="image.jpg">
+<link rel="icon" type="image/jpeg" href="image.jpg">
+<title>Gold Ripper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #1e90ff;
+  --accent-bright: #6be4ff;
+  --accent-dark: #0b3d7a;
+  --accent-glow: rgba(30, 144, 255, 0.42);
+  --accent-soft: rgba(30, 144, 255, 0.16);
+  --bg: #050912;
+  --surface: rgba(8, 15, 28, 0.68);
+  --surface-elevated: rgba(11, 20, 38, 0.94);
+  --border: rgba(107, 228, 255, 0.2);
+  --text: #f4f8ff;
+  --muted: #9ab3cf;
+  --green: #00ff9d;
+  --red: #ff3b5c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* Clear full-bleed background artwork (image.jpg) */
+.bg-artwork {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url('image.jpg') center 16% / cover no-repeat;
+  filter: brightness(0.7) contrast(1.1) saturate(1.22);
+  pointer-events: none;
+}
+
+/* Soft edge-only vignette so center artwork stays sharp and clear */
+.bg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(12, 55, 118, 0.08) 0%, rgba(5, 11, 22, 0.36) 58%, rgba(4, 8, 16, 0.88) 100%),
+    linear-gradient(to bottom, rgba(5, 10, 20, 0.42) 0%, rgba(5, 12, 24, 0.12) 38%, rgba(5, 10, 20, 0.72) 82%, rgba(4, 8, 16, 0.94) 100%);
+  pointer-events: none;
+}
+
+/* Cyber waves, bubbles & lightning canvas */
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ios-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 104px);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Top bar */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.top-left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-round-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(8, 18, 36, 0.62);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.brand-handle {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.engine-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(6, 14, 28, 0.72);
+  border: 1px solid var(--border);
+  color: var(--accent-bright);
+  backdrop-filter: blur(12px);
+}
+.engine-pill.running {
+  color: var(--green);
+  border-color: rgba(0, 255, 157, 0.5);
+  background: rgba(0, 255, 157, 0.14);
+}
+
+/* Center hero identity */
+.hero-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.avatar-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(145deg, var(--accent-bright), var(--accent), var(--accent-dark));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 28px var(--accent-glow);
+  margin-bottom: 10px;
+}
+
+.avatar-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: 50%;
+  background: #071020;
+}
+
+.bot-name {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.92);
+}
+
+.powered-badge {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(7, 16, 32, 0.66);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-bright);
+}
+
+/* 3 Mode Selector Switcher */
+.mode-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(7, 15, 29, 0.68);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+.mode-btn {
+  padding: 9px 6px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.18s ease;
+}
+
+.mode-btn span:last-child {
+  font-size: 9px;
+  opacity: 0.85;
+}
+
+.mode-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-bright);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+/* Primary 3 circular controls */
+.primary-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-items: center;
+  justify-items: center;
+}
+
+.action-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.circle-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: rgba(9, 20, 38, 0.64);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.circle-btn:active {
+  transform: scale(0.94);
+}
+
+.circle-btn.start-btn {
+  width: 72px;
+  height: 72px;
+  font-size: 23px;
+  background: rgba(14, 34, 66, 0.78);
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.circle-btn.start-btn.active-bot {
+  background: linear-gradient(145deg, var(--accent-bright), var(--accent));
+  color: #041022;
+  border-color: #ffffff;
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+.action-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* Bot strip + Chart Scanner card */
+.stack-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bot-pill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(8, 17, 34, 0.66);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+.bot-pill-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.bot-pill-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 15%;
+  border: 1.5px solid var(--accent-bright);
+}
+
+.bot-pill-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.bot-pill-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent-bright);
+}
+
+.scanner-card {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(8, 17, 34, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scanner-card:hover {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+.scanner-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent-bright);
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-bright);
+  flex-shrink: 0;
+}
+
+.scanner-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.scanner-subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.signal-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-bright);
+  color: var(--accent-bright);
+  white-space: nowrap;
+}
+
+/* Macro News Section */
+.news-section {
+  border-radius: 20px;
+  background: rgba(8, 17, 34, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  padding: 14px;
+}
+
+.news-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.news-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-bright);
+  letter-spacing: 0.5px;
+}
+
+.news-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 59, 92, 0.16);
+  border: 1px solid rgba(255, 59, 92, 0.45);
+  color: #ff8599;
+}
+
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.news-item {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(5, 12, 24, 0.72);
+  border: 1px solid rgba(107, 228, 255, 0.12);
+  border-left: 3px solid var(--accent-bright);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.news-row-1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.news-ev-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.news-eta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--accent-bright);
+  white-space: nowrap;
+}
+
+.news-row-2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Bottom fixed dock */
+.bottom-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 10px 24px calc(env(safe-area-inset-bottom) + 12px);
+  background: linear-gradient(to top, rgba(4, 9, 18, 0.96) 65%, rgba(5, 12, 24, 0.68));
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.dock-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.dock-btn.active {
+  color: #ffffff;
+}
+
+.dock-home-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(11, 24, 48, 0.85);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  margin-top: -16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+
+.dock-btn.active .dock-home-circle {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+/* Modal / Sheet Views */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(3, 7, 14, 0.84);
+  backdrop-filter: blur(12px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sheet-backdrop.open {
+  display: flex;
+}
+
+.sheet-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+}
+
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.sheet-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.6px;
+}
+
+.close-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.symbol-circle-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 16px;
+}
+
+.xau-circle-btn {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(107, 228, 255, 0.25), rgba(8, 18, 36, 0.95));
+  border: 2px solid var(--accent-bright);
+  box-shadow: 0 0 26px var(--accent-glow);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.field-group {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.field-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.field-input, .field-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(5, 11, 22, 0.9);
+  border: 1px solid var(--border);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  outline: none;
+}
+
+.field-input:focus, .field-select:focus {
+  border-color: var(--accent-bright);
+}
+
+.primary-action-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+  color: #041022;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.danger-outline-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 59, 92, 0.45);
+  background: rgba(255, 59, 92, 0.12);
+  color: var(--red);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.swatch-btn {
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(6, 13, 26, 0.85);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kv-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(5, 11, 22, 0.85);
+  border: 1px solid var(--border);
+}
+
+.kv-k {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.kv-v {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.toast-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-140%);
+  z-index: 90;
+  background: rgba(8, 18, 36, 0.96);
+  border: 1px solid var(--accent-bright);
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  transition: transform 0.25s ease;
+  white-space: nowrap;
+}
+
+.toast-banner.show {
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-artwork"></div>
+<div class="bg-vignette"></div>
+<canvas id="fxCanvas"></canvas>
+<div id="toast" class="toast-banner">Gold Ripper Ready</div>
+
+<div class="ios-shell">
+  <!-- Top Bar -->
+  <div class="top-header">
+    <div class="top-left-group">
+      <button class="icon-round-btn" id="alertBellBtn" aria-label="Live Signal Status">🔔</button>
+      <button class="icon-round-btn" id="refreshBtn" aria-label="Refresh Feed">↻</button>
+    </div>
+    <div class="brand-handle">Gold Ripper • Single User</div>
+    <div class="engine-pill" id="botStatusPill">STANDBY</div>
+  </div>
+
+  <!-- Center Avatar & Title -->
+  <div class="hero-identity">
+    <div class="avatar-ring">
+      <img src="image.jpg" alt="Gold Ripper">
+    </div>
+    <div class="bot-name">Gold Ripper</div>
+    <div class="powered-badge" id="configSummaryBadge">XAUUSD • Lot 0.01 • 1 Trade • BSL -$5.00</div>
+  </div>
+
+  <!-- 3 Mode Switcher (HYBRID / SCALP / SWING) -->
+  <div class="mode-switcher" role="group" aria-label="Trading Modes">
+    <button class="mode-btn active" data-mode="HYBRID">
+      <span>HYBRID</span>
+      <span>M1/M5 + M30–H4</span>
+    </button>
+    <button class="mode-btn" data-mode="SCALP">
+      <span>FAST SCALP</span>
+      <span>M1 &amp; M5</span>
+    </button>
+    <button class="mode-btn" data-mode="SWING">
+      <span>SWING / MTF</span>
+      <span>M30, H1, H4</span>
+    </button>
+  </div>
+
+  <!-- Primary 3 Circular Actions -->
+  <div class="primary-controls">
+    <div class="action-slot">
+      <button class="circle-btn" id="removeActionBtn" aria-label="Reset Configuration">✕</button>
+      <span class="action-label">Reset</span>
+    </div>
+
+    <div class="action-slot">
+      <button class="circle-btn start-btn" id="startStopActionBtn" aria-label="Start or Stop Bot">▶</button>
+      <span class="action-label" id="startActionLabel">Start</span>
+    </div>
+
+    <div class="action-slot">
+      <button class="circle-btn" id="symbolsActionBtn" aria-label="XAUUSD Symbols">⇄</button>
+      <span class="action-label">Symbols</span>
+    </div>
+  </div>
+
+  <!-- Bot Strip & Chart Scanner Card -->
+  <div class="stack-section">
+    <div class="bot-pill-bar">
+      <div class="bot-pill-left">
+        <img src="image.jpg" class="bot-pill-thumb" alt="Gold Ripper">
+        <div>
+          <div class="bot-pill-title">Gold Ripper</div>
+          <div class="bot-pill-sub" id="liveFirebaseSub">Firebase: Syncing XAUUSD...</div>
+        </div>
+      </div>
+      <span class="signal-tag" id="liveDirBadge">WAIT</span>
+    </div>
+
+    <button class="scanner-card" id="openScannerBtn">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="scanner-icon-box">[ ]</div>
+        <div>
+          <div class="scanner-title">CHART SCANNER</div>
+          <div class="scanner-subtitle" id="scannerSubText">HYBRID • BOTH • MAX 1 • BSL -$5.00</div>
+        </div>
+      </div>
+      <div class="signal-tag" id="liveConfBadge">--%</div>
+    </button>
+  </div>
+
+  <!-- High-Impact Macro News Section (CPI, PPI, NFP, FOMC) -->
+  <section class="news-section">
+    <div class="news-top">
+      <div class="news-heading">MACRO NEWS • CPI / PPI / NFP / FOMC</div>
+      <div class="news-tag">XAUUSD WATCH</div>
+    </div>
+    <div class="news-list" id="macroNewsList"></div>
+  </section>
+</div>
+
+<!-- Bottom Navigation Dock -->
+<nav class="bottom-dock">
+  <button class="dock-btn" id="dockMtBtn">
+    <span style="font-size:18px;">〰</span>
+    <span>MT5</span>
+  </button>
+
+  <button class="dock-btn active" id="dockHomeBtn">
+    <span class="dock-home-circle">⌂</span>
+    <span>HOME</span>
+  </button>
+
+  <button class="dock-btn" id="dockSettingsBtn">
+    <span style="font-size:18px;">⚙</span>
+    <span>SETTINGS</span>
+  </button>
+</nav>
+
+<!-- MT5 ACCOUNT SHEET (SINGLE USER) -->
+<div class="sheet-backdrop" id="mt5SetupSheet">
+  <div class="sheet-card">
+    <div class="sheet-top">
+      <div class="sheet-title">MT5 ACCOUNT SETUP</div>
+      <button class="close-x" data-close="mt5SetupSheet">✕</button>
+    </div>
+
+    <div class="kv-box" style="margin-bottom:14px;">
+      <div class="kv-k">Control Slot</div>
+      <div class="kv-v" id="mt5SlotDisplay">mentor_live</div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="mt5LoginInput">MT5 Account Login</label>
+      <input class="field-input" id="mt5LoginInput" type="text" placeholder="e.g. 490014802">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="mt5PasswordInput">MT5 Trading Password</label>
+      <input class="field-input" id="mt5PasswordInput" type="password" placeholder="Enter MT5 password">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="mt5ServerInput">MT5 Server Name</label>
+      <input class="field-input" id="mt5ServerInput" type="text" placeholder="e.g. Exness-MT5Real9 or Weltrade">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="mt5BrokerSelect">Broker</label>
+      <select class="field-select" id="mt5BrokerSelect">
+        <option value="exness">Exness (XAUUSDm)</option>
+        <option value="weltrade">Weltrade (XAUUSD)</option>
+        <option value="deriv">Deriv (XAUUSD)</option>
+      </select>
+    </div>
+
+    <button class="primary-action-btn" id="saveMt5DetailsBtn">Save MT5 Account</button>
+  </div>
+</div>
+
+<!-- SYMBOLS SHEET (XAUUSD + BASKET STOP LOSS) -->
+<div class="sheet-backdrop" id="symbolsSheet">
+  <div class="sheet-card">
+    <div class="sheet-top">
+      <div class="sheet-title">SELECTED SYMBOLS • XAUUSD</div>
+      <button class="close-x" data-close="symbolsSheet">✕</button>
+    </div>
+
+    <div class="symbol-circle-wrap">
+      <button class="xau-circle-btn" id="selectXauCircle">
+        <span>XAUUSD</span>
+        <span style="font-size:10px; color:var(--accent-bright);">GOLD</span>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="xauLotInput">Lot Size (XAUUSD)</label>
+      <input class="field-input" id="xauLotInput" type="number" step="0.01" min="0.01" max="50" value="0.01">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="xauExecSelect">Execution Type</label>
+      <select class="field-select" id="xauExecSelect">
+        <option value="BOTH" selected>BOTH (BUY &amp; SELL)</option>
+        <option value="BUY">BUY ONLY</option>
+        <option value="SELL">SELL ONLY</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="xauTradesInput">Number of Trades (Max 100)</label>
+      <input class="field-input" id="xauTradesInput" type="number" step="1" min="1" max="100" value="1">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="xauBasketSlInput">Basket Stop Loss ($ USD)</label>
+      <input class="field-input" id="xauBasketSlInput" type="number" step="0.50" value="-5.00">
+      <div class="field-hint">Stops bot and flips Start off when combined floating loss hits this limit (e.g. -5.00).</div>
+    </div>
+
+    <button class="primary-action-btn" id="saveXauConfigBtn">Update Configuration</button>
+    <button class="danger-outline-btn" id="deleteXauConfigBtn">Reset Configuration</button>
+  </div>
+</div>
+
+<!-- SCANNER / LIVE SIGNAL SHEET -->
+<div class="sheet-backdrop" id="scannerSheet">
+  <div class="sheet-card">
+    <div class="sheet-top">
+      <div class="sheet-title">XAUUSD LIVE ENGINE</div>
+      <button class="close-x" data-close="scannerSheet">✕</button>
+    </div>
+
+    <div class="kv-grid">
+      <div class="kv-box">
+        <div class="kv-k">Direction / TF</div>
+        <div class="kv-v" id="detailDirTf">WAIT • M1/M5</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-k">Confluence</div>
+        <div class="kv-v" id="detailConf">0%</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-k">Execution Entry</div>
+        <div class="kv-v" id="detailEntry">—</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-k">Live Price</div>
+        <div class="kv-v" id="detailLive">—</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-k">Basket Stop Loss</div>
+        <div class="kv-v" style="color:var(--red);" id="detailSl">-$5.00</div>
+      </div>
+      <div class="kv-box">
+        <div class="kv-k">TP1 / TP2 / TP3</div>
+        <div class="kv-v" style="color:var(--green);" id="detailTps">—</div>
+      </div>
+    </div>
+
+    <div class="kv-box" style="margin-bottom:12px;">
+      <div class="kv-k">Mode &amp; Execution Plan</div>
+      <div class="kv-v" style="font-size:12px;" id="detailPlan">HYBRID • Lot 0.01 • 1 Trade • BSL -$5.00</div>
+    </div>
+
+    <div class="kv-box" style="margin-bottom:12px;">
+      <div class="kv-k">Confluence Factors</div>
+      <div class="kv-v" style="font-size:12px; color:var(--accent-bright);" id="detailReasons">Waiting for Firebase stream...</div>
+    </div>
+
+    <button class="danger-outline-btn" id="triggerTpSlStopBtn">Stop Start Button Now (TP / SL Hit)</button>
+  </div>
+</div>
+
+<!-- SETTINGS SHEET -->
+<div class="sheet-backdrop" id="settingsSheet">
+  <div class="sheet-card">
+    <div class="sheet-top">
+      <div class="sheet-title">GOLD RIPPER SETTINGS</div>
+      <button class="close-x" data-close="settingsSheet">✕</button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Artwork Accent Theme</label>
+      <div class="color-swatches">
+        <button class="swatch-btn" data-theme="cyber">
+          <span class="swatch-dot" style="background:#1e90ff;"></span>
+          <span>Cyber Blue</span>
+        </button>
+        <button class="swatch-btn" data-theme="cyan">
+          <span class="swatch-dot" style="background:#00e5ff;"></span>
+          <span>Neon Cyan</span>
+        </button>
+        <button class="swatch-btn" data-theme="emerald">
+          <span class="swatch-dot" style="background:#00ff9d;"></span>
+          <span>Emerald</span>
+        </button>
+        <button class="swatch-btn" data-theme="gold">
+          <span class="swatch-dot" style="background:#f5d061;"></span>
+          <span>Gold</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="controlSlotInput">Firebase Control Slot</label>
+      <input class="field-input" id="controlSlotInput" type="text" value="mentor_live">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="styleSelect">Trading Mode (3 Modes)</label>
+      <select class="field-select" id="styleSelect">
+        <option value="HYBRID" selected>HYBRID (M1/M5 Scalp + M30–H4)</option>
+        <option value="SCALP">SCALP (M1 &amp; M5 Fast Scalper)</option>
+        <option value="SWING">SWING (M30, H1, H4 Multi-TF)</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="firebaseUrlInput">Firebase Realtime DB URL</label>
+      <input class="field-input" id="firebaseUrlInput" type="text" value="https://titanweltrade-default-rtdb.firebaseio.com">
+    </div>
+
+    <button class="primary-action-btn" id="saveSettingsBtn">Save Settings</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "goldRipper_single_user_v6";
+
+const THEMES = {
+  cyber:   { accent: "#1e90ff", bright: "#6be4ff", dark: "#0b3d7a", glow: "rgba(30, 144, 255, 0.42)", soft: "rgba(30, 144, 255, 0.16)" },
+  cyan:    { accent: "#00e5ff", bright: "#9ef8ff", dark: "#007c91", glow: "rgba(0, 229, 255, 0.42)", soft: "rgba(0, 229, 255, 0.16)" },
+  emerald: { accent: "#00ff9d", bright: "#9effdb", dark: "#00995e", glow: "rgba(0, 255, 157, 0.36)", soft: "rgba(0, 255, 157, 0.15)" },
+  gold:    { accent: "#f5d061", bright: "#ffe89e", dark: "#99741a", glow: "rgba(245, 208, 97, 0.36)", soft: "rgba(245, 208, 97, 0.15)" }
+};
+
+const MACRO_EVENTS = [
+  { code: "PPI",  name: "US Producer Price Index (PPI)",  dateLabel: "Dec 15, 2026 • 13:30 UTC", ts: Date.parse("2026-12-15T13:30:00Z"), note: "Wholesale inflation • NY session watch" },
+  { code: "CPI",  name: "US Consumer Price Index (CPI)",  dateLabel: "Dec 10, 2026 • 13:30 UTC", ts: Date.parse("2026-12-10T13:30:00Z"), note: "US inflation print • USD/XAUUSD spike" },
+  { code: "FOMC", name: "FOMC Rate Decision & Statement", dateLabel: "Dec 9, 2026 • 19:00 UTC",  ts: Date.parse("2026-12-09T19:00:00Z"), note: "Fed funds decision & Gold volatility" },
+  { code: "NFP",  name: "US Nonfarm Payrolls (NFP)",      dateLabel: "Jan 8, 2027 • 13:30 UTC",  ts: Date.parse("2027-01-08T13:30:00Z"), note: "Monthly jobs report • Major Gold move" }
+];
+
+const defaultState = {
+  controlSlot: "mentor_live",
+  botRunning: false,
+  symbol: "XAUUSD",
+  lotSize: 0.01,
+  executionType: "BOTH",
+  numTrades: 1,
+  basketStopLoss: -5.0,
+  theme: "cyber",
+  style: "HYBRID",
+  firebaseUrl: "https://titanweltrade-default-rtdb.firebaseio.com",
+  mt5Account: { login: "", password: "", server: "", broker: "exness" }
+};
+
+function normalizeBasketSL(val) {
+  const num = parseFloat(val);
+  if (Number.isNaN(num) || num === 0) return -5.0;
+  return num > 0 ? -Math.abs(num) : num;
+}
+
+function formatDollarLoss(val) {
+  return `-$${Math.abs(normalizeBasketSL(val)).toFixed(2)}`;
+}
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const merged = raw ? {
+      ...defaultState,
+      ...raw,
+      mt5Account: { ...defaultState.mt5Account, ...(raw.mt5Account || {}) }
+    } : { ...defaultState };
+    merged.controlSlot = (merged.controlSlot || "mentor_live").trim() || "mentor_live";
+    merged.basketStopLoss = normalizeBasketSL(merged.basketStopLoss);
+    return merged;
+  } catch (_) {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+let state = loadState();
+let latestSignal = null;
+let isFetching = false;
+
+function dbBase() {
+  return (state.firebaseUrl || defaultState.firebaseUrl).replace(/\/+$/, "");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function applyTheme() {
+  const t = THEMES[state.theme] || THEMES.cyber;
+  const root = document.documentElement;
+  root.style.setProperty("--accent", t.accent);
+  root.style.setProperty("--accent-bright", t.bright);
+  root.style.setProperty("--accent-dark", t.dark);
+  root.style.setProperty("--accent-glow", t.glow);
+  root.style.setProperty("--accent-soft", t.soft);
+}
+
+function renderMacroNews() {
+  const now = Date.now();
+  const container = document.getElementById("macroNewsList");
+  container.innerHTML = MACRO_EVENTS.map((ev) => {
+    const diffH = Math.round((ev.ts - now) / 3600000);
+    const eta = diffH > 48 ? `in ${Math.round(diffH / 24)}d` : diffH > 0 ? `in ${diffH}h` : diffH >= -6 ? "TODAY / LIVE" : "Released";
+    return `
+      <div class="news-item">
+        <div class="news-row-1"><div class="news-ev-name">${ev.code} • ${ev.name}</div><div class="news-eta">${eta}</div></div>
+        <div class="news-row-2"><span>${ev.dateLabel}</span><span>${ev.note}</span></div>
+      </div>`;
+  }).join("");
+}
+
+function syncExecutionStateToFirebase(stopReason = "") {
+  const slot = state.controlSlot || "mentor_live";
+  const url = `${dbBase()}/gold_ripper_control/${encodeURIComponent(slot)}.json`;
+  const payload = JSON.stringify({
+    symbol: "XAUUSD",
+    autoTradeActive: Boolean(state.botRunning),
+    stopReason: state.botRunning ? "" : (stopReason || "standby"),
+    lotSize: Number(state.lotSize) || 0.01,
+    executionType: state.executionType,
+    maxTrades: Math.min(100, Math.max(1, parseInt(state.numTrades, 10) || 1)),
+    basketStopLoss: normalizeBasketSL(state.basketStopLoss),
+    style: state.style,
+    updatedAt: Date.now()
+  });
+  fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: payload }).catch(() => {});
+}
+
+async function syncMt5ClientToFirebase() {
+  const { login, password, server, broker } = state.mt5Account || {};
+  if (!login || !password || !server) return;
+  const slot = state.controlSlot || "mentor_live";
+  try {
+    await fetch(`${dbBase()}/clients/${encodeURIComponent(slot)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        login: String(login).trim(),
+        password: String(password).trim(),
+        server: String(server).trim(),
+        broker: broker || "exness",
+        control_slot: slot,
+        active: true,
+        updatedAt: Date.now()
+      })
+    });
+  } catch (_) {}
+}
+
+function stopBotForLossOrHit(reasonText = "Stop Loss Hit") {
+  if (!state.botRunning) return;
+  state.botRunning = false;
+  saveState();
+  syncExecutionStateToFirebase(reasonText);
+  renderDashboard();
+  showToast(`Start turned OFF: ${reasonText}`);
+}
+
+function renderDashboard() {
+  applyTheme();
+  renderMacroNews();
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === state.style));
+
+  const startBtn = document.getElementById("startStopActionBtn");
+  const startLbl = document.getElementById("startActionLabel");
+  const pill = document.getElementById("botStatusPill");
+  const badge = document.getElementById("configSummaryBadge");
+
+  if (state.botRunning) {
+    startBtn.textContent = "❚❚";
+    startBtn.classList.add("active-bot");
+    startLbl.textContent = "Running";
+    pill.textContent = "AUTO-TRADING ON";
+    pill.classList.add("running");
+  } else {
+    startBtn.textContent = "▶";
+    startBtn.classList.remove("active-bot");
+    startLbl.textContent = "Start";
+    pill.textContent = "STANDBY";
+    pill.classList.remove("running");
+  }
+
+  const tradeWord = Number(state.numTrades) === 1 ? "Trade" : "Trades";
+  const bslLabel = formatDollarLoss(state.basketStopLoss);
+  badge.textContent = `XAUUSD • Lot ${Number(state.lotSize).toFixed(2)} • ${state.numTrades} ${tradeWord} • BSL ${bslLabel}`;
+
+  const dir = latestSignal?.direction || "WAIT";
+  const conf = latestSignal?.confidence != null ? `${latestSignal.confidence}%` : "--%";
+  const tf = latestSignal?.timeframe || (state.style === "SCALP" ? "M1/M5" : state.style === "SWING" ? "M30/H1/H4" : "HYBRID");
+
+  document.getElementById("liveDirBadge").textContent = dir;
+  document.getElementById("liveConfBadge").textContent = conf;
+  document.getElementById("scannerSubText").textContent = `${state.style} • ${state.executionType} • MAX ${state.numTrades} • BSL ${bslLabel}`;
+  document.getElementById("detailSl").textContent = bslLabel;
+
+  if (latestSignal) {
+    const activeSym = latestSignal.chartSymbol || "XAUUSD";
+    document.getElementById("liveFirebaseSub").textContent = `${activeSym} ${latestSignal.livePrice || latestSignal.entry || ""} • ${latestSignal.sessionName || "LIVE"}`;
+    document.getElementById("detailDirTf").textContent = `${dir} • ${tf}`;
+    document.getElementById("detailConf").textContent = conf;
+    document.getElementById("detailEntry").textContent = latestSignal.entry ?? "—";
+    document.getElementById("detailLive").textContent = latestSignal.livePrice ?? "—";
+    document.getElementById("detailTps").textContent = `${latestSignal.tp1 ?? "—"} / ${latestSignal.tp2 ?? "—"} / ${latestSignal.tp3 ?? "—"}`;
+    document.getElementById("detailReasons").textContent = latestSignal.reasons || latestSignal.reason || "SMC & Indicator confluence active";
+  } else {
+    document.getElementById("liveFirebaseSub").textContent = "Firebase: Waiting for XAUUSD feed";
+  }
+
+  document.getElementById("detailPlan").textContent = `${state.style} • ${state.botRunning ? "AUTO ON" : "STANDBY"} • Lot ${Number(state.lotSize).toFixed(2)} • ${state.numTrades} ${tradeWord} • BSL ${bslLabel}`;
+}
+
+async function fetchFirebaseSignal() {
+  if (isFetching) return;
+  isFetching = true;
+  const stamp = Date.now();
+  const endpoints = [
+    `${dbBase()}/gold_signals/XAUUSD.json?t=${stamp}`,
+    `${dbBase()}/gold_signals/XAUUSDm.json?t=${stamp}`,
+    `${dbBase()}/gold_signals/latest.json?t=${stamp}`
+  ];
+  try {
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && typeof data === "object" && (data.livePrice || data.entry || data.direction)) {
+          latestSignal = data;
+          if (state.botRunning) {
+            if (data.slHit || data.closedBySl || data.stopLossHit) {
+              stopBotForLossOrHit("Trade Stop Loss Hit");
+              return;
+            }
+            const floatingPnl = parseFloat(data.floatingPnl ?? data.basketPnl ?? NaN);
+            if (!Number.isNaN(floatingPnl) && floatingPnl <= normalizeBasketSL(state.basketStopLoss)) {
+              stopBotForLossOrHit("Basket Stop Loss Hit");
+              return;
+            }
+          }
+          renderDashboard();
+          return;
+        }
+      } catch (_) {}
+    }
+    renderDashboard();
+  } finally {
+    isFetching = false;
+  }
+}
+
+async function syncControlFromFirebase() {
+  const slot = state.controlSlot || "mentor_live";
+  try {
+    const res = await fetch(`${dbBase()}/gold_ripper_control/${encodeURIComponent(slot)}.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const ctrl = await res.json();
+    if (ctrl && typeof ctrl === "object" && typeof ctrl.autoTradeActive === "boolean" && ctrl.autoTradeActive !== state.botRunning) {
+      state.botRunning = ctrl.autoTradeActive;
+      saveState();
+      renderDashboard();
+    }
+  } catch (_) {}
+}
+
+function openSheet(id) {
+  if (id === "mt5SetupSheet") {
+    document.getElementById("mt5SlotDisplay").textContent = state.controlSlot || "mentor_live";
+    document.getElementById("mt5LoginInput").value = state.mt5Account?.login || "";
+    document.getElementById("mt5PasswordInput").value = state.mt5Account?.password || "";
+    document.getElementById("mt5ServerInput").value = state.mt5Account?.server || "";
+    document.getElementById("mt5BrokerSelect").value = state.mt5Account?.broker || "exness";
+  }
+  if (id === "symbolsSheet") {
+    document.getElementById("xauLotInput").value = state.lotSize;
+    document.getElementById("xauExecSelect").value = state.executionType;
+    document.getElementById("xauTradesInput").value = state.numTrades;
+    document.getElementById("xauBasketSlInput").value = normalizeBasketSL(state.basketStopLoss).toFixed(2);
+  }
+  if (id === "settingsSheet") {
+    document.getElementById("controlSlotInput").value = state.controlSlot || "mentor_live";
+    document.getElementById("styleSelect").value = state.style;
+    document.getElementById("firebaseUrlInput").value = state.firebaseUrl;
+  }
+  document.getElementById(id).classList.add("open");
+}
+
+function closeSheet(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+document.getElementById("saveMt5DetailsBtn").addEventListener("click", async () => {
+  const login = (document.getElementById("mt5LoginInput").value || "").trim();
+  const password = (document.getElementById("mt5PasswordInput").value || "").trim();
+  const server = (document.getElementById("mt5ServerInput").value || "").trim();
+  const broker = document.getElementById("mt5BrokerSelect").value || "exness";
+
+  state.mt5Account = { login, password, server, broker };
+  saveState();
+  await syncMt5ClientToFirebase();
+  closeSheet("mt5SetupSheet");
+  showToast("MT5 details saved");
+});
+
+document.querySelectorAll(".mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.style = btn.dataset.mode || "HYBRID";
+    saveState();
+    syncExecutionStateToFirebase();
+    renderDashboard();
+    showToast(`Mode: ${state.style}`);
+  });
+});
+
+document.getElementById("startStopActionBtn").addEventListener("click", () => {
+  state.botRunning = !state.botRunning;
+  saveState();
+  syncExecutionStateToFirebase(state.botRunning ? "" : "Stopped manually");
+  renderDashboard();
+  showToast(state.botRunning ? `Started (${state.style} • BSL ${formatDollarLoss(state.basketStopLoss)})` : "Paused");
+});
+
+document.getElementById("removeActionBtn").addEventListener("click", () => {
+  state.botRunning = false;
+  state.lotSize = 0.01;
+  state.executionType = "BOTH";
+  state.numTrades = 1;
+  state.basketStopLoss = -5.0;
+  saveState();
+  syncExecutionStateToFirebase("Configuration reset");
+  renderDashboard();
+  showToast("XAUUSD setup reset");
+});
+
+document.getElementById("symbolsActionBtn").addEventListener("click", () => openSheet("symbolsSheet"));
+document.getElementById("selectXauCircle").addEventListener("click", () => showToast("XAUUSD selected"));
+
+document.getElementById("saveXauConfigBtn").addEventListener("click", () => {
+  state.lotSize = Math.max(0.01, Math.min(50, parseFloat(document.getElementById("xauLotInput").value) || 0.01));
+  state.executionType = document.getElementById("xauExecSelect").value || "BOTH";
+  state.numTrades = Math.max(1, Math.min(100, parseInt(document.getElementById("xauTradesInput").value, 10) || 1));
+  state.basketStopLoss = normalizeBasketSL(document.getElementById("xauBasketSlInput").value);
+  saveState();
+  syncExecutionStateToFirebase();
+  renderDashboard();
+  closeSheet("symbolsSheet");
+  showToast(`Saved: ${state.lotSize.toFixed(2)} lot • ${state.numTrades}x • BSL ${formatDollarLoss(state.basketStopLoss)}`);
+});
+
+document.getElementById("deleteXauConfigBtn").addEventListener("click", () => {
+  state.lotSize = 0.01;
+  state.executionType = "BOTH";
+  state.numTrades = 1;
+  state.basketStopLoss = -5.0;
+  saveState();
+  syncExecutionStateToFirebase("Configuration reset");
+  renderDashboard();
+  closeSheet("symbolsSheet");
+  showToast("Configuration reset");
+});
+
+document.getElementById("triggerTpSlStopBtn").addEventListener("click", () => {
+  stopBotForLossOrHit("Stop Loss Hit");
+  closeSheet("scannerSheet");
+});
+
+document.getElementById("openScannerBtn").addEventListener("click", () => openSheet("scannerSheet"));
+document.getElementById("alertBellBtn").addEventListener("click", () => openSheet("scannerSheet"));
+document.getElementById("refreshBtn").addEventListener("click", () => {
+  fetchFirebaseSignal();
+  syncControlFromFirebase();
+  showToast("Syncing live signal...");
+});
+
+document.querySelectorAll(".swatch-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.theme = btn.dataset.theme || "cyber";
+    saveState();
+    applyTheme();
+    showToast(`Theme: ${state.theme.toUpperCase()}`);
+  });
+});
+
+document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+  state.controlSlot = (document.getElementById("controlSlotInput").value || "mentor_live").trim() || "mentor_live";
+  state.style = document.getElementById("styleSelect").value || "HYBRID";
+  state.firebaseUrl = (document.getElementById("firebaseUrlInput").value || defaultState.firebaseUrl).trim();
+  saveState();
+  syncExecutionStateToFirebase();
+  renderDashboard();
+  closeSheet("settingsSheet");
+  fetchFirebaseSignal();
+  showToast("Settings saved");
+});
+
+document.getElementById("dockHomeBtn").addEventListener("click", () => {
+  document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
+  document.getElementById("dockHomeBtn").classList.add("active");
+});
+
+document.getElementById("dockMtBtn").addEventListener("click", () => openSheet("mt5SetupSheet"));
+document.getElementById("dockSettingsBtn").addEventListener("click", () => openSheet("settingsSheet"));
+
+document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeSheet(btn.dataset.close)));
+document.querySelectorAll(".sheet-backdrop").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) b.classList.remove("open"); }));
+
+/* Animated Cyber Waves, Bubbles & Lightning matching image.jpg */
+(function initCyberFx() {
+  const canvas = document.getElementById("fxCanvas");
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0, t = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.width = Math.floor(window.innerWidth * dpr);
+    h = canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const vw = () => window.innerWidth;
+  const vh = () => window.innerHeight;
+
+  const bubbles = Array.from({ length: 22 }, () => ({
+    x: Math.random() * 440,
+    y: Math.random() * 900,
+    r: 2 + Math.random() * 5.5,
+    speed: 0.35 + Math.random() * 0.85,
+    sway: Math.random() * Math.PI * 2,
+    alpha: 0.18 + Math.random() * 0.42
+  }));
+
+  let bolts = [];
+  let nextBoltAt = 80;
+
+  function spawnLightning() {
+    const startX = vw() * (0.12 + Math.random() * 0.76);
+    const startY = vh() * (0.04 + Math.random() * 0.25);
+    const pts = [{ x: startX, y: startY }];
+    let cx = startX, cy = startY;
+    const segments = 6 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < segments; i++) {
+      cx += (Math.random() - 0.5) * 56;
+      cy += 22 + Math.random() * 34;
+      pts.push({ x: cx, y: cy });
+    }
+    bolts.push({ pts, life: 1.0 });
+  }
+
+  function drawWaves() {
+    const width = vw();
+    const height = vh();
+    const layers = [
+      { baseY: height * 0.78, amp: 14, freq: 0.011, speed: 0.022, color: "rgba(30, 144, 255, 0.20)" },
+      { baseY: height * 0.84, amp: 18, freq: 0.014, speed: -0.017, color: "rgba(107, 228, 255, 0.16)" },
+      { baseY: height * 0.90, amp: 12, freq: 0.018, speed: 0.028, color: "rgba(0, 229, 255, 0.22)" }
+    ];
+
+    layers.forEach((layer, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      for (let x = 0; x <= width + 16; x += 16) {
+        const y = layer.baseY + Math.sin(x * layer.freq + t * layer.speed + idx) * layer.amp;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fillStyle = layer.color;
+      ctx.fill();
+    });
+  }
+
+  function drawBubbles() {
+    const width = vw();
+    const height = vh();
+    bubbles.forEach((b) => {
+      b.y -= b.speed;
+      b.sway += 0.025;
+      const bx = ((b.x % Math.max(width, 1)) + Math.sin(b.sway) * 10);
+      if (b.y < -20) {
+        b.y = height + 20;
+        b.x = Math.random() * width;
+      }
+
+      ctx.beginPath();
+      ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(107, 228, 255, ${b.alpha * 0.25})`;
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = `rgba(158, 248, 255, ${b.alpha})`;
+      ctx.stroke();
+    });
+  }
+
+  function drawLightning() {
+    if (t >= nextBoltAt) {
+      spawnLightning();
+      nextBoltAt = t + 150 + Math.floor(Math.random() * 140);
+    }
+
+    bolts = bolts.filter((bolt) => bolt.life > 0.04);
+    bolts.forEach((bolt) => {
+      ctx.save();
+      ctx.beginPath();
+      bolt.pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.strokeStyle = `rgba(107, 228, 255, ${bolt.life * 0.78})`;
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = "#00e5ff";
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.restore();
+      bolt.life *= 0.86;
+    });
+  }
+
+  function loop() {
+    t += 1;
+    ctx.clearRect(0, 0, vw(), vh());
+    drawWaves();
+    drawBubbles();
+    drawLightning();
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+function resumeLiveSync() {
+  fetchFirebaseSignal();
+  syncControlFromFirebase();
+}
+
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resumeLiveSync(); });
+window.addEventListener("pageshow", resumeLiveSync);
+window.addEventListener("focus", resumeLiveSync);
+
+renderDashboard();
+resumeLiveSync();
+setInterval(fetchFirebaseSignal, 1500);
+setInterval(syncControlFromFirebase, 4000);
+setInterval(renderMacroNews, 60000);
+</script>
+</body>
+</html>
